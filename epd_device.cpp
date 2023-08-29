@@ -55,7 +55,7 @@ int epd_device::get_system_info(){
 	usb_read(dev_usb_no, data, sizeof(data));
 
 	memcpy((uint8_t *)ptr_system_info, data, sizeof(data));
-	endian_little_to_big((uint32_t *)ptr_system_info, sizeof(data));
+	//endian_little_to_big((uint32_t *)ptr_system_info, sizeof(data));
 	
 	printf("\n------------%s------------\n", __func__);
 	printf("\twidth = %d\n", system_info.uiWidth);
@@ -113,7 +113,7 @@ int epd_device::load_img_area(char* img, int startx, int starty
 		stLdImgInfo.iY = starty+i;
 		stLdImgInfo.iW = img_w;
 		stLdImgInfo.iH = ulSendLineCnt;
-		endian_little_to_big((uint32_t *)&stLdImgInfo, sizeof(stLdImgInfo));
+		//endian_little_to_big((uint32_t *)&stLdImgInfo, sizeof(stLdImgInfo));
 	
 		data = img + (i * img_w);
 		data_length = ulSendLineCnt * img_w;
@@ -154,6 +154,7 @@ int epd_device::fast_write_mem_slow(char* img, int startx, int starty,
 	
 		cdb[ 0] = 0xFE;
 		cdb[ 1] = 0x00; 
+	/*	
 		cdb[ 2] = ((img_buf_addr >> 24) & 0xFF);
 		cdb[ 3] = ((img_buf_addr >> 16) & 0xFF);
 		cdb[ 4] = ((img_buf_addr >> 8) & 0xFF);
@@ -161,6 +162,15 @@ int epd_device::fast_write_mem_slow(char* img, int startx, int starty,
 		cdb[ 6] = IT8951_USB_OP_FAST_WRITE_MEM;
 		cdb[ 7] = ((data_length >> 8) & 0xFF);
 		cdb[ 8] = data_length & 0xFF;
+	*/
+		cdb[ 5] = ((img_buf_addr >> 24) & 0xFF);
+		cdb[ 4] = ((img_buf_addr >> 16) & 0xFF);
+		cdb[ 3] = ((img_buf_addr >> 8) & 0xFF);
+		cdb[ 2] = (img_buf_addr& 0xFF);
+		cdb[ 6] = IT8951_USB_OP_FAST_WRITE_MEM;
+		cdb[ 8] = ((data_length >> 8) & 0xFF);
+		cdb[ 7] = data_length & 0xFF;
+
 		cdb[ 9] = 0x00;
 		cdb[10] = 0x00;
 		cdb[11] = 0x00;
@@ -204,6 +214,7 @@ int epd_device::fast_write_mem(char* img, int startx, int starty,
 	
 		cdb[ 0] = 0xFE;
 		cdb[ 1] = 0x00; 
+	/*	
 		cdb[ 2] = ((img_buf_addr >> 24) & 0xFF);
 		cdb[ 3] = ((img_buf_addr >> 16) & 0xFF);
 		cdb[ 4] = ((img_buf_addr >> 8) & 0xFF);
@@ -211,6 +222,16 @@ int epd_device::fast_write_mem(char* img, int startx, int starty,
 		cdb[ 6] = IT8951_USB_OP_FAST_WRITE_MEM;
 		cdb[ 7] = ((data_length >> 8) & 0xFF);
 		cdb[ 8] = data_length & 0xFF;
+	*/
+
+		cdb[ 5] = ((img_buf_addr >> 24) & 0xFF);
+		cdb[ 4] = ((img_buf_addr >> 16) & 0xFF);
+		cdb[ 3] = ((img_buf_addr >> 8) & 0xFF);
+		cdb[ 2] = (img_buf_addr& 0xFF);
+		cdb[ 6] = IT8951_USB_OP_FAST_WRITE_MEM;
+		cdb[ 8] = ((data_length >> 8) & 0xFF);
+		cdb[ 7] = data_length & 0xFF;
+
 		cdb[ 9] = 0x00;
 		cdb[10] = 0x00;
 		cdb[11] = 0x00;
@@ -254,6 +275,8 @@ int epd_device::fast_write_mem_cfa(char* img, int startx, int starty,
 	
 		cdb[ 0] = 0xFE;
 		cdb[ 1] = 0x00; 
+		
+	/*	
 		cdb[ 2] = ((cfa_buf_addr >> 24) & 0xFF);
 		cdb[ 3] = ((cfa_buf_addr >> 16) & 0xFF);
 		cdb[ 4] = ((cfa_buf_addr >> 8) & 0xFF);
@@ -261,6 +284,16 @@ int epd_device::fast_write_mem_cfa(char* img, int startx, int starty,
 		cdb[ 6] = IT8951_USB_OP_FAST_WRITE_MEM;
 		cdb[ 7] = ((data_length >> 8) & 0xFF);
 		cdb[ 8] = data_length & 0xFF;
+	*/
+
+		cdb[ 5] = ((cfa_buf_addr >> 24) & 0xFF);
+		cdb[ 4] = ((cfa_buf_addr >> 16) & 0xFF);
+		cdb[ 3] = ((cfa_buf_addr >> 8) & 0xFF);
+		cdb[ 2] = (cfa_buf_addr& 0xFF);
+		cdb[ 6] = IT8951_USB_OP_FAST_WRITE_MEM;
+		cdb[ 8] = ((data_length >> 8) & 0xFF);
+		cdb[ 7] = data_length & 0xFF;
+
 		cdb[ 9] = 0x00;
 		cdb[10] = 0x00;
 		cdb[11] = 0x00;
@@ -319,7 +352,7 @@ int epd_device::display(int startx, int starty, int width, int height,
 	stDrawUpdArgData.iHeight = height;
 	stDrawUpdArgData.iEnWaitDpyReady = en_wait_dpy_ready;
 	
-	endian_little_to_big(data, sizeof(_TDRAW_UPD_ARG_DATA));
+	//endian_little_to_big(data, sizeof(_TDRAW_UPD_ARG_DATA));
 
 	send_cbw(dev_usb_no, cdb, BULK_OUT, sizeof(_TDRAW_UPD_ARG_DATA));
 	usb_write(dev_usb_no, (uint8_t *)data, sizeof(_TDRAW_UPD_ARG_DATA));
@@ -353,8 +386,13 @@ int epd_device::set_power(bool powerOn, int VCom)
 	cdb[ 4] = 0x00;
 	cdb[ 5] = 0x00;
 	cdb[ 6] = IT8951_USB_OP_PMIC_CTRL;
-	cdb[ 7] = ((VCom >> 8) & 0xFF);
-	cdb[ 8] = (VCom & 0xFF);
+	
+	//cdb[ 7] = ((VCom >> 8) & 0xFF);
+	//cdb[ 8] = (VCom & 0xFF);
+	
+	cdb[ 8] = ((VCom >> 8) & 0xFF);
+	cdb[ 7] = (VCom & 0xFF);
+
 	cdb[ 9] = 0x01;
 	cdb[10] = 0x01;
 	cdb[11] = powerOnOff;
@@ -441,10 +479,17 @@ int epd_device::write_register(int register_address, int registerg_value)
 	memset(cdb, 0x00, sizeof(cdb));
 	cdb[ 0] = 0xFE;
 	cdb[ 1] = 0x00;
-	cdb[ 2] = ((register_address >> 24) & 0xFF);
-	cdb[ 3] = ((register_address >> 16) & 0xFF);
-	cdb[ 4] = ((register_address >> 8) & 0xFF);
-	cdb[ 5] = ((register_address) & 0xFF);
+	
+	//cdb[ 2] = ((register_address >> 24) & 0xFF);
+	//cdb[ 3] = ((register_address >> 16) & 0xFF);
+	//cdb[ 4] = ((register_address >> 8) & 0xFF);
+	//cdb[ 5] = ((register_address) & 0xFF);
+
+	cdb[ 5] = ((register_address >> 24) & 0xFF);
+	cdb[ 4] = ((register_address >> 16) & 0xFF);
+	cdb[ 3] = ((register_address >> 8) & 0xFF);
+	cdb[ 2] = ((register_address) & 0xFF);
+
 	cdb[ 6] = IT8951_USB_OP_WRITE_REG;
 	cdb[ 7] = 0x00;
 	cdb[ 8] = 0x04;
@@ -456,10 +501,15 @@ int epd_device::write_register(int register_address, int registerg_value)
 	cdb[14] = 0x00;
 	cdb[15] = 0x00;
 
-	write_data[0] = (uint8_t)((registerg_value >> 24) & 0xFF);
-	write_data[1] = (uint8_t)((registerg_value >> 16) & 0xFF);
-	write_data[2] = (uint8_t)((registerg_value >> 8) & 0xFF);
-	write_data[3] = (uint8_t)((registerg_value >> 0) & 0xFF);
+	//write_data[0] = (uint8_t)((registerg_value >> 24) & 0xFF);
+	//write_data[1] = (uint8_t)((registerg_value >> 16) & 0xFF);
+	//write_data[2] = (uint8_t)((registerg_value >> 8) & 0xFF);
+	//write_data[3] = (uint8_t)((registerg_value >> 0) & 0xFF);
+
+	write_data[3] = (uint8_t)((registerg_value >> 24) & 0xFF);
+	write_data[2] = (uint8_t)((registerg_value >> 16) & 0xFF);
+	write_data[1] = (uint8_t)((registerg_value >> 8) & 0xFF);
+	write_data[0] = (uint8_t)((registerg_value >> 0) & 0xFF);	
   
 	send_cbw(dev_usb_no, cdb, BULK_OUT, sizeof(write_data));
 	usb_write(dev_usb_no, write_data, sizeof(write_data));
@@ -476,10 +526,19 @@ int epd_device::read_register(int register_address)
 	memset(cdb, 0x00, sizeof(cdb));
 	cdb[ 0] = 0xFE;
 	cdb[ 1] = 0x00;
+
+/*	
 	cdb[ 2] = ((register_address >> 24) & 0xFF);
 	cdb[ 3] = ((register_address >> 16) & 0xFF);
 	cdb[ 4] = ((register_address >> 8) & 0xFF);
 	cdb[ 5] = ((register_address) & 0xFF);
+*/
+
+	cdb[ 5] = ((register_address >> 24) & 0xFF);
+	cdb[ 4] = ((register_address >> 16) & 0xFF);
+	cdb[ 3] = ((register_address >> 8) & 0xFF);
+	cdb[ 2] = ((register_address) & 0xFF);
+
 	cdb[ 6] = IT8951_USB_OP_READ_REG;
 	cdb[ 7] = 0x00;
 	cdb[ 8] = 0x04;
@@ -494,7 +553,9 @@ int epd_device::read_register(int register_address)
 	send_cbw(dev_usb_no, cdb, BULK_IN, sizeof(read_data));
 	usb_read(dev_usb_no, read_data, sizeof(read_data));
    
-	reg_value = endian_big_to_little(read_data);
+	//reg_value = endian_big_to_little(read_data);//??
+	reg_value = (read_data);//??
+
 	
 	return reg_value;
 }
@@ -506,6 +567,7 @@ int epd_device::write_mem(uint8_t *data, int mem_addr,int data_size)
 	memset(cdb, 0x00, sizeof(cdb));
 	cdb[ 0] = 0xFE;
 	cdb[ 1] = 0x00;
+/*	
 	cdb[ 2] = ((mem_addr >> 24) & 0xFF);
 	cdb[ 3] = ((mem_addr >> 16) & 0xFF);
 	cdb[ 4] = ((mem_addr >> 8) & 0xFF);
@@ -513,6 +575,16 @@ int epd_device::write_mem(uint8_t *data, int mem_addr,int data_size)
 	cdb[ 6] = IT8951_USB_OP_WRITE_MEM;
 	cdb[ 7] = ((data_size >> 8) & 0xFF);
 	cdb[ 8] = ((data_size) & 0xFF);
+*/
+
+	cdb[ 5] = ((mem_addr >> 24) & 0xFF);
+	cdb[ 4] = ((mem_addr >> 16) & 0xFF);
+	cdb[ 3] = ((mem_addr >> 8) & 0xFF);
+	cdb[ 2] = ((mem_addr) & 0xFF);
+	cdb[ 6] = IT8951_USB_OP_WRITE_MEM;
+	cdb[ 8] = ((data_size >> 8) & 0xFF);
+	cdb[ 7] = ((data_size) & 0xFF);
+
 	cdb[ 9] = 0x00;
 	cdb[10] = 0x00;
 	cdb[11] = 0x00;
@@ -534,6 +606,8 @@ int epd_device::read_mem(uint8_t *data, int mem_addr,int data_size)
 	memset(cdb, 0x00, sizeof(cdb));
 	cdb[ 0] = 0xFE;
 	cdb[ 1] = 0x00;
+	
+/*	
 	cdb[ 2] = ((mem_addr >> 24) & 0xFF);
 	cdb[ 3] = ((mem_addr >> 16) & 0xFF);
 	cdb[ 4] = ((mem_addr >> 8) & 0xFF);
@@ -541,6 +615,16 @@ int epd_device::read_mem(uint8_t *data, int mem_addr,int data_size)
 	cdb[ 6] = IT8951_USB_OP_READ_MEM;
 	cdb[ 7] = ((data_size >> 8) & 0xFF);
 	cdb[ 8] = ((data_size) & 0xFF);
+*/
+
+	cdb[ 5] = ((mem_addr >> 24) & 0xFF);
+	cdb[ 4] = ((mem_addr >> 16) & 0xFF);
+	cdb[ 3] = ((mem_addr >> 8) & 0xFF);
+	cdb[ 2] = ((mem_addr) & 0xFF);
+	cdb[ 6] = IT8951_USB_OP_READ_MEM;
+	cdb[ 8] = ((data_size >> 8) & 0xFF);
+	cdb[ 7] = ((data_size) & 0xFF);
+
 	cdb[ 9] = 0x00;
 	cdb[10] = 0x00;
 	cdb[11] = 0x00;
@@ -579,8 +663,11 @@ int epd_device::erase_flash(int flash_addr, int data_size)
 	cdb[14] = 0x00;
 	cdb[15] = 0x00;
 
-	w_data[0] = SWAP_32(flash_addr);
-	w_data[1] = SWAP_32(data_size);
+	//w_data[0] = SWAP_32(flash_addr);
+	//w_data[1] = SWAP_32(data_size);
+
+	w_data[0] = (flash_addr);
+	w_data[1] = (data_size);
 	
 	send_cbw(dev_usb_no, cdb, BULK_OUT, sizeof(w_data));
 	usb_write(dev_usb_no, (uint8_t *)w_data, sizeof(w_data));
@@ -617,9 +704,13 @@ int epd_device::spi_write(int file_addr, int flash_addr, int data_size)
 	cdb[14] = 0x00;
 	cdb[15] = 0x00;
 
-	w_data[0] = SWAP_32(flash_addr);		// firmware base : 0x0; WBF base : 0x200000
-	w_data[1] = SWAP_32(file_addr);			// image buffer/wbf dram addr 
-	w_data[2] = SWAP_32(data_size);			// data transfer size
+	//w_data[0] = SWAP_32(flash_addr);		// firmware base : 0x0; WBF base : 0x200000
+	//w_data[1] = SWAP_32(file_addr);			// image buffer/wbf dram addr 
+	//w_data[2] = SWAP_32(data_size);			// data transfer size
+
+	w_data[0] = (flash_addr);		// firmware base : 0x0; WBF base : 0x200000
+	w_data[1] = (file_addr);			// image buffer/wbf dram addr 
+	w_data[2] = (data_size);			// data transfer size	
 	
 	send_cbw(dev_usb_no, cdb, BULK_OUT, sizeof(w_data));
 	usb_write(dev_usb_no, (uint8_t *)w_data, sizeof(w_data));
@@ -750,8 +841,13 @@ int epd_device::read_mailbox(uint8_t *data, int mode,int data_size)
 	cdb[ 5] = 0x00;
 	cdb[ 6] = IT8957_READ_MAILBOX;
 	cdb[ 7] = mode;
-	cdb[ 8] = (data_size >> 8) & 0xFF;
-	cdb[ 9] = data_size & 0xFF;
+	
+	//cdb[ 8] = (data_size >> 8) & 0xFF;
+	//cdb[ 9] = data_size & 0xFF;
+
+	cdb[ 9] = (data_size >> 8) & 0xFF;
+	cdb[ 8] = data_size & 0xFF;
+
 	cdb[10] = 0x00;
 	cdb[11] = 0x00;
 	cdb[12] = 0x00;
