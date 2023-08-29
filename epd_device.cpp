@@ -554,7 +554,7 @@ int epd_device::read_register(int register_address)
 	usb_read(dev_usb_no, read_data, sizeof(read_data));
    
 	//reg_value = endian_big_to_little(read_data);//??
-	reg_value = (read_data);//??
+	reg_value =  (((int) read_data[3] << 24) | ((int) read_data[2] << 16) | ((int) read_data[1] << 8) | ((int) read_data[0]) << 0);
 
 	
 	return reg_value;
