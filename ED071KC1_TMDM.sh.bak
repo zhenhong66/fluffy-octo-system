@@ -1,0 +1,41 @@
+#!/bin/bash
+
+cd /home/pi/Desktop/linux_usb_signage/
+
+echo -e "3"
+sleep 1
+echo -e "2"
+sleep 1
+echo -e "1"
+sleep 1
+
+echo -e "\nSystem is ready...."
+echo -e "V1 : ED0071KC1 Triangle Mura test DayMode.(20230728)"
+
+VCOM=800
+
+
+#count=0
+#while [ "${count}" != "3" ]
+#do
+#	sudo ./dpy_signage -t 25 -w 2 -v $VCOM -d /home/pi/Desktop/photo_library/071/PVI007W.bmp
+#	sleep 3
+#        count=$(($count+1))   # 每次 count 都會增加 1 
+#done
+
+
+
+
+	sudo ./dpy_signage -t 25 -w 9 -v $VCOM -d /home/pi/Desktop/photo_library/071/PVI005K.bmp
+	sleep 3
+	sudo ./dpy_signage -t 25 -w 9 -v $VCOM -d /home/pi/Desktop/photo_library/071/PVI007W.bmp
+	sleep 3
+	sudo ./dpy_signage -t 25 -w 9 -v $VCOM -d /home/pi/Desktop/photo_library/071/PVI007W.bmp
+	sleep 3
+	sudo ./dpy_signage -t 25 -w 9 -v $VCOM -d /home/pi/Desktop/photo_library/071/PVI007W.bmp
+	sleep 3
+	sudo ./dpy_signage -t 25 -w 9 -v $VCOM -d /home/pi/Desktop/photo_library/071/PVI00116G_EIC_GTP.bmp
+	sleep 3
+
+
+exit 0

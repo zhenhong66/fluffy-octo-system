@@ -1,0 +1,31 @@
+﻿<?xml version="1.0"?>
+<epd_config>
+    <epd name="Signage">
+        <image_path>/home/pi/Desktop/photo_library/28/</image_path>
+		<image_name>
+				<img>White.bmp</img>
+				<img>DG.bmp</img>
+				<img>Black.bmp</img>
+				<img>DotB.bmp</img>
+
+<!--
+				<img>LG.bmp</img>
+				<img>DG.bmp</img>
+				<img>lineA.bmp</img>
+				<img>lineB.bmp</img>				<img>S2.bmp</img>
+				<img>S3.bmp</img>
+-->
+		</image_name>
+		<dwell_time>10</dwell_time>
+		<vcom>1500</vcom> 		<!-- unit mV -->
+		<en_set_temperature>1</en_set_temperature>		<!-- Enable:1, Disable:0 -->
+		<temperature>25</temperature>
+		<waveform_mode>2</waveform_mode>
+ 		<en_slide_show>1</en_slide_show>              <!-- Enable:1, Disable:0 -->
+		<enable_cfa>0</enable_cfa>    <!-- Enable(1)/Disable(0) 31.2 cfa -->
+            <enable_mirror>0</enable_mirror><!-- Enable(1)/Disable(0) whole image mirror(x direction) -->
+                <enable_flip>0</enable_flip>    <!-- Enable(1)/Disable(0) whole image flip (y direction) -->
+                <enable_rotate>0</enable_rotate> <!-- Enable(1)/Disable(0) ccw 90 rotation --> 
+                <enable_flip_42>0</enable_flip_42> <!-- Enable(1)/Disable(0) 42 left panel flip -->
+    </epd>
+</epd_config>
