@@ -882,12 +882,13 @@ int epd_device::mailbox_get_dev_info(struct device_info *dev_info)
 
 	memcpy(dev_info, read_buf, sizeof(struct device_info));
 	
-	for(i = 0; i < sizeof(dev_info->fw_version)/2; i++){
-		dev_info->fw_version[i] = WORD_SWAP(dev_info->fw_version[i]);
-	}
-	for(i = 0; i < sizeof(dev_info->LUT_version)/2; i++){
-		dev_info->LUT_version[i] = WORD_SWAP(dev_info->LUT_version[i]);
-	}
+
+	//for(i = 0; i < sizeof(dev_info->fw_version)/2; i++){
+	//	dev_info->fw_version[i] = WORD_SWAP(dev_info->fw_version[i]);
+	//}
+	//for(i = 0; i < sizeof(dev_info->LUT_version)/2; i++){
+	//	dev_info->LUT_version[i] = WORD_SWAP(dev_info->LUT_version[i]);
+	//}
 	
 	printf("\twidth = %d\n", dev_info->panel_width);
 	printf("\theight = %d\n", dev_info->panel_height);
