@@ -33,6 +33,7 @@ struct dpy_imgs_info_signage{
 
 struct dpy_imgs_info_signage parsing_xml_file_signage(char *xml_file);
 int epd_display_signage(char *bmp_file_name, epd_device *T1000, int ACeP_wf_mode);
+int epd_display_signage_Partial(char *bmp_file_name, epd_device *T1000, int ACeP_wf_mode);
 int wait_dpy_ready(epd_device *T1000);
 void slide_show_signage(epd_device *T1000, char *xml_file, struct dpy_imgs_info_signage imgs_info_signage);
 void unit_cmd_test(epd_device *T1000);
@@ -69,7 +70,7 @@ int main(int argc, char *argv[])
 	printf("epd_devs = %d\n", num_epd_devs);
 	T1000 = new epd_device(num_epd_devs - 1);	
         T1000->mailbox_get_dev_info(&dev_info);
-	while ((ret = getopt(argc, argv, "s:cmFfrli:t:w:d:v:h")) >= 0) {
+	while ((ret = getopt(argc, argv, "s:cmFfrli:t:w:d:e:v:h")) >= 0) {
 		switch (ret) {
 			case 's':
 				slide_xml = optarg;
@@ -125,6 +126,14 @@ int main(int argc, char *argv[])
 				epd_display_signage(optarg, T1000, set_wf_mode);
 				exit(EXIT_SUCCESS);
 				break;
+				
+			case 'e':
+				printf("-e Display %s\n", optarg);
+				//epd_dpy_signage(optarg, T1000);
+				epd_display_signage_Partial(optarg, T1000, set_wf_mode);
+				exit(EXIT_SUCCESS);
+				break;	
+				
 			#if 0	
 			case 'i':
 				en_dpy_init_flag = atoi(optarg);
@@ -475,7 +484,7 @@ int epd_display_signage(char *bmp_file_name, epd_device *T1000, int ACeP_wf_mode
 				else{
 					Y8_value=(0.3*r + 0.587*g + 0.114*b);
 				//Y8[i+(height -1-j)*(width)]=(0.3*r + 0.587*g + 0.114*b)&0xF0;	//->flip for 42",ok for 31.2
-				     Y8[i+(height -1-j)*(width)]=Y8_value&0xF0;
+				     Y8[i+(height -1-j)*(width)]=Y8_value;
 					}
 	
 				}
@@ -503,6 +512,169 @@ int epd_display_signage(char *bmp_file_name, epd_device *T1000, int ACeP_wf_mode
 	fclose(read_pgmimg);
 	return 0;
 }
+
+int epd_display_signage_Partial(char *bmp_file_name, epd_device *T1000, int ACeP_wf_mode)
+{
+	PGM_File *pgm_file;
+	 FILE *fp = NULL;  
+	 unsigned int ofst;
+	   unsigned char *p_bmp8  = NULL; 
+	   unsigned char r, g, b;
+ 	pgm_file = (PGM_File *)malloc(sizeof(PGM_File));
+	FILE *read_pgmimg;
+	read_pgmimg = fopen(bmp_file_name, "rb");
+	int wf_s_mode = 0, wf_e_mode = 0;	// waveform start/end mode
+	int width=dev_info.panel_width;
+	int height=dev_info.panel_height;
+	int i, j = 0; 
+	unsigned short *CFA_565;
+	unsigned char *Y8;
+	unsigned char  Y8_value;
+	/*
+	if(read_pgmimg == NULL){
+ 		printf("pgm file is null\n");
+ 		return -1;
+	}
+	*/
+	printf("Start reading image...: %s\n",bmp_file_name);
+	//read_pgm(read_pgmimg, pgm_file);	
+	  fp = fopen(bmp_file_name, "rb");
+	    if (fp == NULL) {
+			printf("fopen fp error:%s\n",bmp_file_name);
+		     return 0;
+		}
+		 fseek(fp, 0x0A, SEEK_SET);
+                 fread(&ofst, sizeof(unsigned int), 1, fp);
+                // move offset to to get RGB raw data
+                 fseek(fp, ofst, SEEK_SET);
+	// printf("\nPower on...\n");
+	// T1000->mailbox_pwr_ctrl(PWR_ON);
+	 p_bmp8 = (unsigned char*)malloc((size_t)width * height * 3);
+	  if (p_bmp8 == NULL) {printf("malloc() p_bmp8 error\n"); return 0;}
+	    fread(p_bmp8, sizeof(unsigned char), (size_t)(long)width * height * 3, fp);
+	    fclose(fp);	
+	  if(en_cfa==1){
+	  CFA_565= (unsigned short*)malloc((size_t)width * height * 2);
+	  if (CFA_565 == NULL) {printf("malloc() CFA_565 error\n"); return 0;}
+		   if (en_rotate){
+		   	for(j=0; j !=width ; j++) {
+                              for(i = 0; i != height; i++) {
+                                r = *(p_bmp8 + 3 * (height * j + i) + 2);
+                                g = *(p_bmp8 + 3 * (height * j + i) + 1);
+                                b = *(p_bmp8 + 3 * (height * j + i) + 0);
+                                 b =  (b >> 3) & 0x001f;
+                                 g =  (g >> 2) & 0x003f;
+                                 r =  (r >> 3) & 0x001f;
+			
+				if (en_flip)				 
+				CFA_565[(width-1-j)+i*(width)]=(r<<11)|(g<<5)|b;
+				else if (en_mirror)
+				CFA_565[(j)+(height -1-i)*(width)]=(r<<11)|(g<<5)|b;	
+				else
+				CFA_565[(width-1-j)+(height -1-i)*(width)]=(r<<11)|(g<<5)|b;	
+				}
+                         }
+		   }
+		   else{
+		  for(j=0; j != height; j++) {
+                       for(i = 0; i != width; i++) {
+                                r = *(p_bmp8 + 3 * (width * j + i) + 2);
+                                g = *(p_bmp8 + 3 * (width * j + i) + 1);
+                                b = *(p_bmp8 + 3 * (width * j + i) + 0);
+                                 b =  (b >> 3) & 0x001f;
+                                 g =  (g >> 2) & 0x003f;
+                                 r =  (r >> 3) & 0x001f;
+			
+				if (en_flip)				 
+				CFA_565[i+j*(width)]=(r<<11)|(g<<5)|b;
+				else if (en_mirror)
+				CFA_565[(width-1-i)+(height -1-j)*(width)]=(r<<11)|(g<<5)|b;		
+				else
+				CFA_565[i+(height -1-j)*(width)]=(r<<11)|(g<<5)|b;	
+				}
+                        }
+		  }
+		   printf("Write raw data to T-CON...\n");
+	          T1000->fast_write_mem_cfa((char *)CFA_565, 0, 0,width,height,0);
+      }
+	 else{
+	 		 printf("BW image...\n");
+	 	  Y8= (unsigned char*)malloc((size_t)width * height );
+		    if (Y8 == NULL) {printf("malloc() Y8 error\n"); return 0;}
+	if(en_rotate){
+		for(j=0; j !=width ; j++) {
+                              for(i = 0; i != height; i++) {
+                                r = *(p_bmp8 + 3 * (height * j + i) + 2);
+                                g = *(p_bmp8 + 3 * (height * j + i) + 1);
+                                b = *(p_bmp8 + 3 * (height * j + i) + 0);
+				if (en_flip)				 
+				Y8[(width-1-j)+i*(width)]=0.3*r + 0.587*g + 0.114*b;
+				else if (en_mirror)
+				Y8[(j)+(height -1-i)*(width)]=0.3*r + 0.587*g + 0.114*b;		
+				else
+				Y8[(width-1-j)+(height -1-i)*(width)]=0.3*r + 0.587*g + 0.114*b;	
+				}
+                         }
+		}
+	else{
+	 	for(j=0; j != height; j++) {
+                       for(i = 0; i != width; i++) {
+                                r = *(p_bmp8 + 3 * (width * j + i) + 2);
+                                g = *(p_bmp8 + 3 * (width * j + i) + 1);
+                                b = *(p_bmp8 + 3 * (width * j + i) + 0);
+   				if (en_flip)	{			 
+				Y8[i+j*(width)]=0.3*r + 0.587*g + 0.114*b;
+   					}
+				else if (en_flip_42){
+					 r = *(p_bmp8 + 3 * (width *(height -1-j) + i) + 2);
+                                        g = *(p_bmp8 + 3 * (width *(height -1-j) + i) + 1);
+                                        b = *(p_bmp8 + 3 * (width *(height -1-j)+ i) + 0);
+					if (j>1079)
+						Y8[i+(3240-1-j)*(width)]=0.3*r + 0.587*g + 0.114*b;
+					else
+						 Y8[i+j*(width)]=0.3*r + 0.587*g + 0.114*b;
+						// Y8[i+(height -1-j)*(width)]=0.3*r + 0.587*g + 0.114*b;
+					}
+				else if (en_mirror)
+				Y8[(width-1-i)+(height -1-j)*(width)]=0.3*r + 0.587*g + 0.114*b;	
+				else{
+					Y8_value=(0.3*r + 0.587*g + 0.114*b);
+				//Y8[i+(height -1-j)*(width)]=(0.3*r + 0.587*g + 0.114*b)&0xF0;	//->flip for 42",ok for 31.2
+				     Y8[i+(height -1-j)*(width)]=Y8_value;
+					}
+	
+				}
+                        }
+		}
+	 	  T1000->fast_write_mem((char *)Y8, 0, 0,width,height);
+	  	}
+	 
+	
+	printf("Write raw data to T-CON done\n");
+	 free(p_bmp8);
+
+	//  free(CFA_565);
+	
+	printf("Update...\n");
+	//for (int wf_mode = wf_s_mode; wf_mode <= wf_e_mode; wf_mode++){
+		T1000->mailbox_dpy_area(0, 0, 2860, 988, ACeP_wf_mode);
+		// wait_dpy_ready(T1000);
+	//}
+	
+	// printf("\nPower off...\n");
+	// T1000->mailbox_pwr_ctrl(PWR_OFF);
+	
+	free(pgm_file);
+	fclose(read_pgmimg);
+	return 0;
+}
+
+
+
+
+
+
+
 /**
 * Wait unitil All status are zero(No zero => means TCon Engine is Busy) 
 * Bit[6] = Display Engine Status 
